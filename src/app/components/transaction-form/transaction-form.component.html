@@ -1,0 +1,76 @@
+<div class="container narrow">
+  <h1>{{ isEditMode ? 'Edit Transaction' : 'Add Transaction' }}</h1>
+
+  <div *ngIf="loadError" class="card error-text">{{ loadError }}</div>
+
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()" *ngIf="!loadError">
+    <!-- Type -->
+    <div class="form-row">
+      <label>Type</label>
+      <div class="radio-group">
+        <label>
+          <input type="radio" formControlName="type" value="expense" (change)="onTypeChange()" />
+          Expense
+        </label>
+        <label>
+          <input type="radio" formControlName="type" value="income" (change)="onTypeChange()" />
+          Income
+        </label>
+      </div>
+    </div>
+
+    <!-- Category -->
+    <div class="form-row">
+      <label for="category">Category</label>
+      <select id="category" formControlName="category">
+        <option value="" disabled>Select a category</option>
+        <option *ngFor="let c of categoryOptions" [value]="c">{{ c }}</option>
+      </select>
+      <div class="error-text" *ngIf="form.get('category')?.invalid && form.get('category')?.touched">
+        Category is required.
+      </div>
+    </div>
+
+    <!-- Amount -->
+    <div class="form-row">
+      <label for="amount">Amount (₹)</label>
+      <input id="amount" type="number" formControlName="amount" min="0" step="0.01" />
+      <div class="error-text" *ngIf="form.get('amount')?.touched && form.get('amount')?.hasError('required')">
+        Amount is required.
+      </div>
+      <div class="error-text" *ngIf="form.get('amount')?.touched && form.get('amount')?.hasError('positiveAmount')">
+        Amount must be greater than zero.
+      </div>
+    </div>
+
+    <!-- Date -->
+    <div class="form-row">
+      <label for="date">Date</label>
+      <input id="date" type="date" formControlName="date" />
+      <div class="error-text" *ngIf="form.get('date')?.touched && form.get('date')?.hasError('required')">
+        Date is required.
+      </div>
+      <div class="error-text" *ngIf="form.get('date')?.touched && form.get('date')?.hasError('futureDate')">
+        Date cannot be in the future.
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="form-row">
+      <label for="description">Description (optional)</label>
+      <textarea id="description" rows="3" formControlName="description"></textarea>
+      <div class="error-text" *ngIf="form.get('description')?.hasError('maxlength')">
+        Description must be under 200 characters.
+      </div>
+    </div>
+
+    <div *ngIf="submitError" class="error-text">{{ submitError }}</div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn" [disabled]="submitting">
+        {{ submitting ? 'Saving...' : (isEditMode ? 'Save Changes' : 'Add Transaction') }}
+      </button>
+      <a routerLink="/transactions" class="btn secondary">Cancel</a>
+    </div>
+  </form>
+</div>

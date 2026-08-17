@@ -1,0 +1,80 @@
+<div class="container">
+  <div class="header-row">
+    <h1>Transactions</h1>
+    <a routerLink="/transactions/new" class="btn">+ Add Transaction</a>
+  </div>
+
+  <div class="card filters-card">
+    <div class="filters-grid">
+      <input
+        type="text"
+        placeholder="Search category or description..."
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="applyFilters()"
+      />
+
+      <select [(ngModel)]="selectedType" (ngModelChange)="applyFilters()">
+        <option value="">All Types</option>
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+      </select>
+
+      <select [(ngModel)]="selectedCategory" (ngModelChange)="applyFilters()">
+        <option value="">All Categories</option>
+        <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+      </select>
+
+      <input type="date" [(ngModel)]="dateFrom" (ngModelChange)="applyFilters()" />
+      <input type="date" [(ngModel)]="dateTo" (ngModelChange)="applyFilters()" />
+
+      <button class="btn secondary small" (click)="resetFilters()">Clear</button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="muted">Loading transactions...</div>
+  <div *ngIf="error" class="card error-text">{{ error }}</div>
+
+  <div class="card" *ngIf="!loading && !error">
+    <div *ngIf="filteredTransactions.length === 0" class="muted">
+      No transactions match your filters.
+    </div>
+
+    <table *ngIf="filteredTransactions.length > 0">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Category</th>
+          <th>Description</th>
+          <th>Amount</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of filteredTransactions">
+          <td>{{ t.date | shortDate }}</td>
+          <td>
+            <span [class.text-income]="t.type === 'income'" [class.text-expense]="t.type === 'expense'">
+              {{ t.type === 'income' ? 'Income' : 'Expense' }}
+            </span>
+          </td>
+          <td>{{ t.category }}</td>
+          <td class="muted">{{ t.description || '—' }}</td>
+          <td [class.text-income]="t.type === 'income'" [class.text-expense]="t.type === 'expense'">
+            {{ t.type === 'expense' ? '-' : '+' }}{{ t.amount | inrCurrency }}
+          </td>
+          <td class="actions-cell">
+            <a [routerLink]="['/transactions/edit', t.id]" class="btn secondary small">Edit</a>
+            <button
+              class="btn danger small"
+              (click)="confirmDelete(t)"
+              [disabled]="deletingId === t.id"
+            >
+              {{ deletingId === t.id ? 'Deleting...' : 'Delete' }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

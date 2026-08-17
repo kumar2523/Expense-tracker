@@ -1,0 +1,14 @@
+<header class="topbar">
+  <div class="topbar-inner container">
+    <span class="brand">💰 Finance Tracker</span>
+    <nav class="nav-links">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+      <a routerLink="/transactions" routerLinkActive="active">Transactions</a>
+      <a routerLink="/transactions/new" routerLinkActive="active" class="btn small">+ Add Transaction</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <router-outlet></router-outlet>
+</main>

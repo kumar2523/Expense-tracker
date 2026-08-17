@@ -1,0 +1,80 @@
+<div class="container">
+  <h1>Personal Finance Dashboard</h1>
+
+  <div *ngIf="loading" class="muted">Loading transactions...</div>
+  <div *ngIf="error" class="card error-text">{{ error }}</div>
+
+  <ng-container *ngIf="!loading && !error">
+    <!-- Summary cards -->
+    <div class="summary-grid">
+      <div class="card summary-card">
+        <span class="summary-label">Total Income</span>
+        <span class="summary-value text-income">{{ totalIncome | inrCurrency }}</span>
+      </div>
+      <div class="card summary-card">
+        <span class="summary-label">Total Expenses</span>
+        <span class="summary-value text-expense">{{ totalExpenses | inrCurrency }}</span>
+      </div>
+      <div class="card summary-card">
+        <span class="summary-label">Balance</span>
+        <span class="summary-value text-balance">{{ balance | inrCurrency }}</span>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <!-- Category breakdown -->
+      <div class="card">
+        <h3>Spending by Category</h3>
+        <div *ngIf="categoryBreakdown.length === 0" class="muted">No expenses yet.</div>
+        <div *ngFor="let c of categoryBreakdown" class="category-row">
+          <div class="category-row-top">
+            <span>{{ c.category }}</span>
+            <span class="text-expense">{{ c.amount | inrCurrency }}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" [style.width.%]="(c.amount / maxCategoryAmount) * 100"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent transactions -->
+      <div class="card">
+        <div class="card-header-row">
+          <h3>Recent Transactions</h3>
+          <a routerLink="/transactions" class="muted">View all →</a>
+        </div>
+        <div *ngIf="recentTransactions.length === 0" class="muted">No transactions yet.</div>
+        <table *ngIf="recentTransactions.length > 0">
+          <tbody>
+            <tr *ngFor="let t of recentTransactions">
+              <td>{{ t.category }}</td>
+              <td [class.text-income]="t.type === 'income'" [class.text-expense]="t.type === 'expense'">
+                {{ t.type === 'expense' ? '-' : '+' }}{{ t.amount | inrCurrency }}
+              </td>
+              <td class="muted">{{ t.date | shortDate }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Monthly spending -->
+    <div class="card" *ngIf="monthlySpending.length > 0">
+      <h3>Monthly Spending</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th>Amount Spent</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let m of monthlySpending">
+            <td>{{ m.month }}</td>
+            <td class="text-expense">{{ m.amount | inrCurrency }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+</div>
