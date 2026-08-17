@@ -52,25 +52,6 @@ npm start
 
 That's it — no second terminal, no separate API server.
 
-## Deploying it live
-
-Since everything runs client-side, you only need a single static host —
-Vercel, Netlify, GitHub Pages, or similar. No Render/Railway needed.
-
-### Vercel
-1. Push this project to a GitHub repo.
-2. Import the repo on [vercel.com](https://vercel.com).
-3. `vercel.json` in this repo already sets:
-   - Build command: `npm run build:prod`
-   - Output directory: `dist/expense-tracker/browser`
-   - SPA rewrite so client-side routes don't 404 on refresh.
-4. Deploy — Vercel gives you a live URL. Done.
-
-### Netlify
-A `netlify.toml` is included with the equivalent build/publish/redirect
-settings — just import the repo on [netlify.com](https://netlify.com) and
-deploy.
-
 ## A note on data
 Because storage is `localStorage`, transactions are:
 - **Per-browser** — data added on your phone won't show up on your laptop.
